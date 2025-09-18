@@ -10,6 +10,8 @@ export default class NumbersManager {
         this.time = this.experience.time
         this.player = player
         this.textHandler = new TextHandler(this.scene)
+        this.resources = this.experience.resources
+        this.resource = this.resources.items.sprite
         this.eventEmitter = this.experience.eventEmitter
         this.debug = this.experience.debug
 
@@ -20,7 +22,7 @@ export default class NumbersManager {
         this.initialCount = gameConfig.numberManager.initialCount
 
         this.groups = []
-        this.lastSpawnZ = 0
+        this.lastSpawnZ = -10 // starting point for first group
 
         // Debug UI
         if (this.debug.active) {
@@ -34,8 +36,11 @@ export default class NumbersManager {
 
     /** Spawn the first N groups */
     spawnInitial() {
-        for (let i = 1; i <= this.initialCount; i++) {
-            this.spawnGroup(-i * this.gap)
+        for (let i = 0; i < this.initialCount; i++) {
+            this.spawnGroup()
+            if (i === 0) {
+                this.gap *= 0.5 
+            }
         }
     }
 
@@ -61,35 +66,46 @@ export default class NumbersManager {
         return values
     }
 
-    createNumberCube(value, x, y, z) {
-        const cubeGeo = new THREE.BoxGeometry(0.9, 0.9, 0.9)
-        const cubeMat = new THREE.MeshStandardMaterial({ color: 0xffffff })
-        const cube = new THREE.Mesh(cubeGeo, cubeMat)
-        cube.position.set(x, y, z)
+    createNumberSprite(value, x, y, z) {
 
-        // Attach text
+        const texture = this.player.resource
+        texture.colorSpace = THREE.SRGBColorSpace
+
+        const spriteMat = new THREE.SpriteMaterial({
+            // map: texture,
+            color: 0xffffff 
+        })
+
+        const sprite = new THREE.Sprite(spriteMat)
+        sprite.scale.set(0.9, 0.9, 0.9)
+        sprite.position.set(x, y, z)
+
         const textMesh = this.textHandler.createText({
             text: value.toString(),
             fontSize: 0.5,
             color: 0xffffff,
             position: { x: 0, y: 1, z: 0 },
-            rotation: {x: -90, y: 0, z: 0}
+            rotation: { x: -90, y: 0, z: 0 }
         })
-        cube.add(textMesh)
+        sprite.add(textMesh)
 
         // Optional debug helper
         let helper = null
         if (this.debug.active) {
-            helper = new THREE.Box3Helper(new THREE.Box3().setFromObject(cube), 0xffff00)
+            helper = new THREE.Box3Helper(new THREE.Box3().setFromObject(sprite), 0x00ff00)
         }
 
-        return { mesh: cube, value, helper }
+        return { mesh: sprite, value, helper }
     }
 
-    spawnGroup(zPos) {
+    spawnGroup(zPos = null) {
         const y = 0.5
         const half = Math.floor(this.laneCount / 2)
         const values = this.generateValues()
+
+        if (zPos === null) {
+            zPos = this.lastSpawnZ - this.gap
+        }
 
         const group = new THREE.Group()
         const numbers = []
@@ -97,7 +113,7 @@ export default class NumbersManager {
         for (let lane = 0; lane < this.laneCount; lane++) {
             const value = values[lane]
             const x = (lane - half) * this.laneWidth
-            const num = this.createNumberCube(value, x, y, zPos)
+            const num = this.createNumberSprite(value, x, y, zPos)
 
             group.add(num.mesh)
             if (num.helper) group.add(num.helper)
@@ -107,22 +123,20 @@ export default class NumbersManager {
 
         this.scene.add(group)
         this.groups.push({ group, numbers })
-        this.lastSpawnZ = zPos
+        this.lastSpawnZ = zPos 
     }
-
 
     handleCollision(grp, num, j) {
         if (grp.consumed) return
 
-        grp.consumed = true 
-
+        grp.consumed = true
         this.eventEmitter.trigger("numberCollision", [num.value])
 
         grp.group.remove(num.mesh)
         if (num.helper) grp.group.remove(num.helper)
         grp.numbers.splice(j, 1)
 
-        this.spawnGroup(this.lastSpawnZ - this.gap)
+        this.spawnGroup()
     }
 
     /** Update per-frame */
@@ -134,7 +148,6 @@ export default class NumbersManager {
         for (let i = this.groups.length - 1; i >= 0; i--) {
             const grp = this.groups[i]
 
-            // Skip collision checks if group already consumed
             if (grp.consumed) continue
 
             for (let j = grp.numbers.length - 1; j >= 0; j--) {
@@ -150,12 +163,10 @@ export default class NumbersManager {
                 }
             }
 
-            // Cleanup if empty
             if (grp.numbers.length === 0) {
                 this.scene.remove(grp.group)
                 this.groups.splice(i, 1)
             }
         }
     }
-
 }

@@ -13,7 +13,7 @@ export default class Camera {
         this.frustumSize = 12
 
         // Relative offset from player (fixed)
-        this.offset = new THREE.Vector3(0, 5, 0)
+        this.offset = new THREE.Vector3(0, 5, -5.4)
 
         this.setInstance()
         // this.setControls()
@@ -31,9 +31,8 @@ export default class Camera {
             100                               // far
         )
 
-        // Start at offset position relative to origin
         this.instance.position.copy(this.offset)
-        // this.instance.lookAt(0, 0, 0)
+        this.instance.rotation.x = -Math.PI * 0.5
         this.scene.add(this.instance)
     }
 
@@ -69,13 +68,9 @@ export default class Camera {
             duration: 0.05, // fast but smooth
             ease: 'power2.out'
         })
-
-        // Always look at player
-        this.instance.lookAt(this.instance.position.x, playerPosition.y, playerPosition.z)
     }
 
     update() {
-        // Optional: update controls if using OrbitControls
-        if (this.controls) this.controls.update()
+        // if (this.controls) this.controls.update()
     }
 }

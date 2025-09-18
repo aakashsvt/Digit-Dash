@@ -9,8 +9,10 @@ export default class Player {
         this.experience = new Experience()
         this.camera = this.experience.camera
         this.scene = this.experience.scene
+        this.resources = this.experience.resources
         this.eventEmitter = this.experience.eventEmitter
         this.textHandler = new TextHandler(this.scene)
+        this.resource = this.resources.items.sprite
 
         // Config
         this.laneIndex = gameConfig.player.laneIndex
@@ -30,19 +32,26 @@ export default class Player {
     }
 
     setPlayer() {
-        const geometry = new THREE.BoxGeometry(0.7, 0.7, 0.7)
-        const material = new THREE.MeshStandardMaterial({ color: 0xff0000 })
-        this.mesh = new THREE.Mesh(geometry, material)
-        this.mesh.castShadow = true
+        const texture = this.resource
+        texture.colorSpace = THREE.SRGBColorSpace
 
-        // initial position
+        const material = new THREE.SpriteMaterial({
+            // map: texture,
+            color: 0xff0000 
+        })
+
+        this.mesh = new THREE.Sprite(material)
+
+        this.mesh.scale.set(0.7, 0.7, 0.7)
+
         const half = Math.floor(this.laneCount / 2)
         this.mesh.position.x = (this.laneIndex - half) * this.laneWidth
-        this.mesh.position.y = 0.45
+        this.mesh.position.y = 0.5
         this.mesh.position.z = -10
 
         this.scene.add(this.mesh)
     }
+
 
     registerEvents() {
         this.eventEmitter.on('left', () => this.moveLeft())
@@ -115,27 +124,23 @@ export default class Player {
     gameOver() {
         console.log('Game Over');
         this.isDead = true
-        // removeEventListener
         this.eventEmitter.off('left', this.moveLeft)
         this.eventEmitter.off('right', this.moveRight)
         this.eventEmitter.off('numberCollision', this.updatePlayerCounterText)
     }
 
     update() {
-        // Gradually increase speed
         if (this.isDead) return
         if (this.speed < this.maxSpeed) {
             this.speed += this.acceleration
             if (this.speed > this.maxSpeed) this.speed = this.maxSpeed
         }
-        console.log(this.speed);
-
-        // Move forward
+        // console.log(this.speed);
+        
         this.mesh.position.z -= this.speed
 
         this.camera.followPlayer(this.mesh.position)
 
-        // Keep text floating above player
         if (this.counterText) {
             this.counterText.position.set(
                 this.mesh.position.x,

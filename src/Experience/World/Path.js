@@ -11,7 +11,6 @@ export default class Path {
         this.scene = this.experience.scene
         this.player = player
 
-        // Config - merge default config with any provided options
         const pathConfig = gameConfig.path;
 
         this.segmentLength = pathConfig.segmentLength;
@@ -30,7 +29,6 @@ export default class Path {
         this.setInitialGround()
     }
 
-    /** Spawn initial ground segments */
     setInitialGround() {
         for (let i = 0; i < this.visibleSegments; i++) {
             const z = -((this.visibleSegments - 1 - i) * this.segmentLength)
@@ -39,7 +37,6 @@ export default class Path {
         this.updateSegmentRefs()
     }
 
-    /** Create one ground segment */
     spawnSegment(zPos) {
         const geometry = new THREE.BoxGeometry(
             this.laneCount * this.laneWidth,
@@ -60,7 +57,6 @@ export default class Path {
         this.segments.push(seg)
     }
 
-    /** Update cached refs (front, middle, back) */
     updateSegmentRefs() {
         this.frontSegment = this.segments[0]
         this.middleIndex = Math.floor(this.segments.length / 2)
@@ -68,7 +64,6 @@ export default class Path {
         this.backSegment = this.segments[this.segments.length - 1]
     }
 
-    /** Move the back segment to the front */
     moveSegment() {
         const seg = this.segments.pop()
         seg.position.z = this.frontSegment.position.z - this.segmentLength + this.overlap
@@ -77,7 +72,6 @@ export default class Path {
         this.updateSegmentRefs()
     }
 
-    /** Compute lane X positions */
     setLanes() {
         this.lanePositions = []
         const isOdd = this.laneCount % 2 !== 0
@@ -89,7 +83,6 @@ export default class Path {
         }
     }
 
-    /** Per-frame update */
     update() {
         if (!this.player || !this.middleSegment) return
 
@@ -109,7 +102,6 @@ export default class Path {
         }
     }
 
-    // === Helpers ===
     _getPlayerZ() {
         if (!this.player) return 0
         if (this.player.position?.z !== undefined) return this.player.position.z

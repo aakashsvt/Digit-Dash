@@ -7,9 +7,9 @@ export default {
     player: {
         laneIndex: 1,
         baseSpeed: 0.04,
-        speed: 0.09, // Initial speed equals baseSpeed
-        maxSpeed: 0.28,
-        acceleration: 0.000009,
+        speed: 0.03, // Initial speed equals baseSpeed
+        maxSpeed: 0.05,
+        acceleration: 0.0000009,
         counterValue: 2
     },
     
@@ -25,7 +25,7 @@ export default {
     
     // Number manager configuration
     numberManager: {
-        gap: 30,
+        gap: 20,
         initialCount: 5
     }
 }
