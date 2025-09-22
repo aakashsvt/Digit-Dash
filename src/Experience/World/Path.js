@@ -52,7 +52,6 @@ export default class Path {
         const seg = new THREE.Mesh(geometry, material)
         seg.receiveShadow = true
         seg.position.z = zPos
-
         this.scene.add(seg)
         this.segments.push(seg)
     }
@@ -107,9 +106,5 @@ export default class Path {
         if (this.player.position?.z !== undefined) return this.player.position.z
         if (this.player.mesh?.position?.z !== undefined) return this.player.mesh.position.z
         return 0
-    }
-
-    _log(...args) {
-        if (this.debug) console.log("[Path]", ...args)
     }
 }

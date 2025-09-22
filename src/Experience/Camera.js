@@ -57,15 +57,13 @@ export default class Camera {
     followPlayer(playerPosition) {
         if (!playerPosition) return
 
-        // Compute target position: player + fixed offset
         const target = new THREE.Vector3().addVectors(playerPosition, this.offset)
 
         // Smoothly move camera to target
         gsap.to(this.instance.position, {
-            // x: target.x,
             y: target.y,
             z: target.z,
-            duration: 0.05, // fast but smooth
+            duration: 0.05, 
             ease: 'power2.out'
         })
     }

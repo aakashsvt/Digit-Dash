@@ -5,15 +5,16 @@ export default class InputHandler {
         this.experience = new Experience()
         this.eventEmitter = this.experience.eventEmitter
 
-        // touch vars
-        this.touchStartX = 0
-        this.touchEndX = 0
-        this.threshold = 50 
+        // drag vars
+        this.dragging = false
+        this.startX = 0
+        this.currentX = 0
+        this.threshold = 70 
 
         this.init()
     }
 
-    init() {
+    init() { 
         // Keyboard events
         window.addEventListener("keydown", (e) => {
             switch (e.code) {
@@ -26,26 +27,45 @@ export default class InputHandler {
             }
         })
 
-        // Touch events (for swipe)
-        window.addEventListener("touchstart", (e) => {
-            this.touchStartX = e.changedTouches[0].screenX
+        // Mouse events
+        window.addEventListener("mousedown", (e) => {
+            this.dragging = true
+            this.startX = e.clientX
+        })
+        window.addEventListener("mousemove", (e) => {
+            if (!this.dragging) return
+            this.currentX = e.clientX
+            this.checkDrag()
+        })
+        window.addEventListener("mouseup", () => {
+            this.dragging = false
         })
 
-        window.addEventListener("touchend", (e) => {
-            this.touchEndX = e.changedTouches[0].screenX
-            this.handleSwipe()
+        // Touch events
+        window.addEventListener("touchstart", (e) => {
+            this.dragging = true
+            this.startX = e.touches[0].clientX
+        })
+        window.addEventListener("touchmove", (e) => {
+            if (!this.dragging) return
+            this.currentX = e.touches[0].clientX
+            this.checkDrag()
+        })
+        window.addEventListener("touchend", () => {
+            this.dragging = false
         })
     }
 
-    handleSwipe() {
-        const diffX = this.touchEndX - this.touchStartX
-
+    checkDrag() {
+        const diffX = this.currentX - this.startX
         if (Math.abs(diffX) > this.threshold) {
             if (diffX > 0) {
                 this.eventEmitter.trigger("right")
             } else {
                 this.eventEmitter.trigger("left")
             }
+            // reset startX so movement triggers only once per drag segment
+            this.startX = this.currentX
         }
     }
 }

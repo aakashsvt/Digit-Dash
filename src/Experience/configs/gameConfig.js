@@ -1,19 +1,19 @@
 export default {
-    // Lane configuration
-    laneCount: 3,
-    laneWidth: 2,
-    
-    // Player configuration
+
+    laneCount: 5,
+    laneWidth: 1.2,
+    yPos: 0.5,
+
     player: {
-        laneIndex: 1,
+        laneIndex: 2,
         baseSpeed: 0.04,
-        speed: 0.03, // Initial speed equals baseSpeed
-        maxSpeed: 0.05,
-        acceleration: 0.0000009,
-        counterValue: 2
+        speed: 0.03,
+        maxSpeed: 0.065,
+        acceleration: 0.000005,
+        counterValue: 2,
+        specialMoveTime: 5000
     },
-    
-    // Path configuration
+
     path: {
         segmentLength: 200,
         visibleSegments: 3,
@@ -22,10 +22,18 @@ export default {
         debug: false,
         useBasicMaterialForDebug: true
     },
+
+    blockWallGenerator: {
+        gap: 26,
+        initialCount: 2,
+        specialBlockMin: 2,
+        specialBlockMax: 3
+    },
     
-    // Number manager configuration
-    numberManager: {
-        gap: 20,
-        initialCount: 5
+    barrier: {           
+        minLength: 2,      
+        maxLength: 4, 
+        nextZ: -36,
+        barrierWidth: 0.05,
     }
 }
