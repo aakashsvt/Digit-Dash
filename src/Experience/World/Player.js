@@ -12,7 +12,8 @@ export default class Player {
         this.eventEmitter = this.experience.eventEmitter
         this.textHandler = new TextHandler(this.scene)
         this.time = this.experience.time
-
+        this.resources = this.experience.resources
+        this.playerTexture = this.resources.items.bird
         // Config
         this.laneIndex = gameConfig.player.laneIndex
         this.laneCount = gameConfig.laneCount
@@ -56,14 +57,16 @@ export default class Player {
     }
 
     createPlayer() {
+        // this.material = new THREE.SpriteMaterial({ map: this.playerTexture })
+        this.playerTexture.colorSpace = THREE.SRGBColorSpace
         this.material = new THREE.SpriteMaterial({ color: 0x0000ff })
         this.mesh = new THREE.Sprite(this.material)
+        // this.mesh.scale.set(1, 1, 1)
         this.mesh.scale.set(0.7, 0.7, 0.7)
-
         this.mesh.position.x = this.laneIndexToX(this.laneIndex)
         this.mesh.position.y = this.yPosition
         this.mesh.position.z = gameConfig.player.startZPos
-
+        
         this.scene.add(this.mesh)
 
         if (this.experience.debug?.active) {
@@ -98,7 +101,7 @@ export default class Player {
     getCounterValue() {
         return this.counterValue
     }
-    
+
     blockControls() {
         this.startZ = 0
         this.isControlsBlocked = true
@@ -118,6 +121,7 @@ export default class Player {
             outlineWidth: 0.01
         })
         this.scene.add(this.counterText)
+        // this.counterText.visible = false
     }
 
     updatePlayerCounterText(eventData) {

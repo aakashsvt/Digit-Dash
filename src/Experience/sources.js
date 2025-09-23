@@ -12,4 +12,9 @@ export default [
             'textures/environmentMap/nz.jpg'
         ]
     },
+    {
+        name: 'bird',
+        type: 'texture',
+        path : 'sprites/bird2.png'
+    }
 ]

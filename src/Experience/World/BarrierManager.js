@@ -99,7 +99,7 @@ export default class BarrierManager {
         const filtered = spawnable.filter(i => i !== this.laneCount - 1)
 
         // === original barrier pattern (1 per lane, like before) ===
-        const patternCounts = [3, 2]
+        const patternCounts = [3, 2, 1]
         const count = patternCounts[Math.floor(Math.random() * patternCounts.length)]
         const shuffled = filtered.slice().sort(() => 0.5 - Math.random())
         const selected = shuffled.slice(0, Math.min(count, shuffled.length))
@@ -115,7 +115,7 @@ export default class BarrierManager {
     // Spawn extra random barriers between previous and current pattern
     spawnRandomBarriers(zStart, zEnd) {
         const buffer = 2; // distance from previous/next barriers to avoid overlap
-        const minCount = 3;
+        const minCount = 0;
         const maxCount = 5;
 
         // Random number of barriers

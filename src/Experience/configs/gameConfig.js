@@ -30,11 +30,11 @@ export default {
         specialBlockMin: 2,
         specialBlockMax: 3
     },
-    
-    barrier: {           
-        minLength: 2,      
-        maxLength: 4, 
+
+    barrier: {
+        minLength: 2,
+        maxLength: 4,
         nextZ: -36,
         barrierWidth: 0.05,
-    }
+    },
 }

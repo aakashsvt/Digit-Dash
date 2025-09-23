@@ -51,44 +51,55 @@ export default class BlockGenerator {
         }
     }
 
-    generateValues(count = this.laneCount, positives = 3, negatives = 2) {
-        const current = this.player.counterValue || 1
+    randomInRange(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min
+    }
+
+    generateWallValues(count = this.laneCount, positives = 3, negatives = 2) {
+        const S = this.player.getCounterValue()
+        const R = this.player.getTotalWallsPassed()
         const values = []
 
-        // ---- Generate positives ----
         for (let i = 0; i < positives; i++) {
-            const pos = Math.max(
-                1,
-                Math.floor(current * 0.5) + Math.floor(Math.random() * 5) + 1
-            )
+            const pos = Math.round(5 + R + (S * 0.2) + this.randomInRange(-2, 2))
             values.push(pos)
         }
 
-        // ---- Generate negatives ----
         for (let i = 0; i < negatives; i++) {
-            const neg = -Math.max(
-                1,
-                Math.floor(Math.random() * Math.max(2, current * 0.5))
-            )
+            const neg = -Math.round(5 + R + (S * 0.5) + this.randomInRange(-2, 2))
             values.push(neg)
         }
 
-        // ---- Extra lanes ----
-        for (let i = values.length; i < count; i++) {
-            const extra =
-                Math.floor(Math.random() * (current * 1.5 + 10)) -
-                Math.floor(current * 0.5)
-            values.push(extra)
-        }
-
-        // ---- Shuffle ----
-        for (let i = values.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1))
-                ;[values[i], values[j]] = [values[j], values[i]]
-        }
-
-        return values
+        return this.shuffleArray(values)
     }
+
+    generateZoneValues(count = this.laneCount, positives = 2, negatives = 1) {
+        const S = this.player.getCounterValue()
+        const R = this.player.getTotalWallsPassed()
+        const values = []
+
+        for (let i = 0; i < positives; i++) {
+            const pos = Math.round(3 + R + (S * 0.02) + this.randomInRange(-1, 1))
+            values.push(pos)
+        }
+
+        for (let i = 0; i < negatives; i++) {
+            const neg = -Math.round(3 + R + (S * 0.05) + this.randomInRange(-1, 1))
+            values.push(neg)
+        }
+
+        return this.shuffleArray(values)
+    }
+
+
+    shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1))
+                ;[array[i], array[j]] = [array[j], array[i]]
+        }
+        return array
+    }
+
 
     createNumberSprite(value, x, y, z) {
         let isSpecial = false
@@ -96,7 +107,7 @@ export default class BlockGenerator {
         if (this.specialSpawn) {
             // for empty special block
             value = ''
-            this.spriteColour = 0xffff00 
+            this.spriteColour = 0xffff00
             isSpecial = true
             this.specialSpawn = false
         } else {
@@ -136,7 +147,7 @@ export default class BlockGenerator {
     spawnGroup(zPos = null) {
         const y = this.yPos
         const half = Math.floor(this.laneCount / 2)
-        const values = this.generateValues()
+        const values = this.generateWallValues()
 
         if (zPos === null) {
             zPos = this.lastSpawnZ - this.gap
@@ -184,7 +195,7 @@ export default class BlockGenerator {
         const buffer = 2 // 🔹 distance from each wall
 
         // Always 5 blocks: 3 positive, 2 negative
-        const values = this.generateValues(5, 3, 2)
+        const values = this.generateZoneValues(5, 3, 2)
 
         // 🔹 Pick unique lanes
         const laneIndices = Array.from({ length: this.laneCount }, (_, i) => i)
