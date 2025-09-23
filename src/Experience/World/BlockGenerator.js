@@ -26,7 +26,6 @@ export default class BlockGenerator {
         this.specialMovePattern = [2, 3]
         this.specialMovePatternIndex = 0
         this.nextSpecialBlockAfter = this.specialMovePattern[this.specialMovePatternIndex]
-        console.log(this.nextSpecialBlockAfter);
 
         this.specialSpawn = false
         this.groups = []
@@ -95,9 +94,9 @@ export default class BlockGenerator {
         let isSpecial = false
 
         if (this.specialSpawn) {
-            // Force only positive values when special
-            value = Math.abs(value)
-            this.spriteColour = 0xffff00 // yellow
+            // for empty special block
+            value = ''
+            this.spriteColour = 0xffff00 
             isSpecial = true
             this.specialSpawn = false
         } else {
@@ -224,6 +223,8 @@ export default class BlockGenerator {
                 isSpecial: block.isSpecial,
             }
         ])
+
+        this.eventEmitter.trigger("wallBlockCollision")
 
         // Cleanup
         grp.group.remove(block.mesh)

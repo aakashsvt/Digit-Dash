@@ -10,7 +10,6 @@ export default class InputHandler {
         this.startX = 0
         this.currentX = 0
         this.threshold = 70 
-
         this.init()
     }
 

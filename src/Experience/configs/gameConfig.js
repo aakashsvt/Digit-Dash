@@ -10,8 +10,9 @@ export default {
         speed: 0.03,
         maxSpeed: 0.065,
         acceleration: 0.000005,
-        counterValue: 2,
-        specialMoveTime: 5000
+        counterValue: 0,
+        specialMoveTime: 5000,
+        startZPos: -20
     },
 
     path: {
@@ -25,7 +26,7 @@ export default {
 
     blockWallGenerator: {
         gap: 26,
-        initialCount: 2,
+        initialCount: 1,
         specialBlockMin: 2,
         specialBlockMax: 3
     },

@@ -27,6 +27,7 @@ export default class Player {
         // State
         this.isDead = false
         this.isMoving = false
+        this.isControlsBlocked = false
         this.counterValue = gameConfig.player.counterValue
         this.hasSpecialMove = false
         this.specialMoveEndTime = 0
@@ -37,6 +38,8 @@ export default class Player {
         this.onRight = this.moveRight.bind(this)
         this.onNumberCollision = this.updatePlayerCounterText.bind(this)
         this.onGameOver = this.gameOver.bind(this)
+
+        this.totalWallsPassed = 0
 
         this.createPlayer()
         this.registerEvents()
@@ -59,7 +62,7 @@ export default class Player {
 
         this.mesh.position.x = this.laneIndexToX(this.laneIndex)
         this.mesh.position.y = this.yPosition
-        this.mesh.position.z = -10
+        this.mesh.position.z = gameConfig.player.startZPos
 
         this.scene.add(this.mesh)
 
@@ -77,7 +80,28 @@ export default class Player {
         this.eventEmitter.on('left', this.onLeft)
         this.eventEmitter.on('right', this.onRight)
         this.eventEmitter.on('numberCollision', this.onNumberCollision)
+        this.eventEmitter.on('wallBlockCollision', () => {
+            this.blockControls()
+            this.updateWallsPassed()
+        })
         this.eventEmitter.on('gameOver', this.onGameOver)
+    }
+
+    updateWallsPassed() {
+        this.totalWallsPassed++
+    }
+
+    getTotalWallsPassed() {
+        return this.totalWallsPassed
+    }
+
+    getCounterValue() {
+        return this.counterValue
+    }
+    
+    blockControls() {
+        this.startZ = 0
+        this.isControlsBlocked = true
     }
 
     createPlayerCounterText() {
@@ -99,14 +123,15 @@ export default class Player {
     updatePlayerCounterText(eventData) {
         const number = eventData.value
         const specialBlock = eventData.isSpecial
-
         if (specialBlock) {
             this.activateSpecialMove()
         }
         if (this.hasSpecialMove && number < 0) {
             return
         }
-
+        
+        // on special move the data in number sent is empty string so we don't add string and early return
+        if(specialBlock) return
         this.counterValue += number
         if (this.counterText) {
             this.counterText.text = this.counterValue.toString()
@@ -122,7 +147,7 @@ export default class Player {
     }
 
     moveLeft() {
-        if (this.isDead || this.isMoving) return
+        if (this.isDead || this.isMoving || this.isControlsBlocked) return
         if (this.laneIndex <= 0) return
 
         const targetLane = this.laneIndex - 1
@@ -143,7 +168,7 @@ export default class Player {
     }
 
     moveRight() {
-        if (this.isDead || this.isMoving) return
+        if (this.isDead || this.isMoving || this.isControlsBlocked) return
         if (this.laneIndex >= this.laneCount - 1) return
 
         const targetLane = this.laneIndex + 1
@@ -214,6 +239,7 @@ export default class Player {
 
         if (this.isDead) return
 
+        // special move timer
         if (this.hasSpecialMove) {
             this.currentTime += this.time.delta
             if (this.currentTime >= this.specialMoveTime) {
@@ -221,6 +247,15 @@ export default class Player {
             }
         }
 
+        // controls block 
+        if(this.isControlsBlocked) {
+            this.startZ -= this.speed
+            if(this.startZ <= -(this.mesh.scale.z * 2)) {
+                this.isControlsBlocked = false
+            }
+        }
+
+        // player speed
         if (this.speed < this.maxSpeed) {
             this.speed += this.acceleration
             if (this.speed > this.maxSpeed) this.speed = this.maxSpeed
@@ -228,10 +263,12 @@ export default class Player {
 
         this.mesh.position.z -= this.speed
 
+        // camera follow
         if (this.camera && typeof this.camera.followPlayer === 'function') {
             this.camera.followPlayer(this.mesh.position)
         }
 
+        // player counter text position update
         if (this.counterText) {
             this.counterText.position.set(
                 this.mesh.position.x,
@@ -240,6 +277,7 @@ export default class Player {
             )
         }
 
+        // debug to view bounding box
         if (this.helper) {
             this.tmpBox.setFromCenterAndSize(
                 this.mesh.position,
