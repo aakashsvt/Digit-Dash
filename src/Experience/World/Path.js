@@ -34,14 +34,15 @@ export default class Path {
     getTextures() {
         this.seaTexture = this.resources.items.seaTexture
         this.seaTexture.colorSpace = THREE.SRGBColorSpace
-        this.seaTexture.repeat.set(1, 20)
+        this.seaTexture.repeat.set(1, 35)
         this.seaTexture.wrapS = THREE.RepeatWrapping
         this.seaTexture.wrapT = THREE.RepeatWrapping
     }
 
     createMaterial() {
         this.material = new THREE.MeshStandardMaterial({
-            map: this.seaTexture
+            map: this.seaTexture,
+            alphaTest: 0.5
         })
     }
     setInitialGround() {

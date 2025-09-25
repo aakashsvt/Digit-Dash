@@ -1,52 +1,65 @@
 import * as THREE from "three"
 
 export default class SpriteAnimator {
-    constructor({ texture, horizontalTiles, verticalTiles, frames, duration = 1000, sprite = null }) {
-        // 🔒 clone texture to avoid affecting other materials
-        this.texture = texture.clone()
+    constructor(animationData) {
+        this.animationData = animationData        
+        this.texture = this.animationData.texture.clone()
         this.texture.needsUpdate = true
-
-        this.hTiles = horizontalTiles
-        this.vTiles = verticalTiles
-        this.frames = frames
-        this.duration = duration // ms for full cycle
+        
+        this.frames = this.animationData.frameData    
+                     
+        this.duration = this.animationData.duration              // total cycle time in ms
         this.currentDisplayTime = 0
         this.currentFrame = 0
-        this.sprite = sprite
+        this.sprite = this.animationData.sprite
+        
+        this.sheetWidth = this.animationData.sheetWidth          // full sheet width in px
+        this.sheetHeight = this.animationData.sheetHeight        // full sheet height in px
 
-        // Setup texture tiling (only one frame visible)
+        // configure texture
         this.texture.wrapS = this.texture.wrapT = THREE.RepeatWrapping
-        this.texture.repeat.set(1 / this.hTiles, 1 / this.vTiles)
 
-        // If a sprite was passed in, attach our cloned texture
+        // assign to sprite if given
         if (this.sprite && this.sprite.material && this.sprite.material.map) {
             this.sprite.material.map = this.texture
-
-            // 🔧 auto-fix aspect ratio so it doesn’t look squashed
-            const aspect = this.hTiles / this.vTiles
-            this.sprite.scale.x *= aspect
+        }
+        
+        // initialize first frame
+        if (this.frames?.length > 0) {
+            this.applyFrame(this.frames[0])
         }
     }
 
-    update(deltaMs) {
-        if (!this.texture) return
+    applyFrame(frame) {
+        const sheetW = this.sheetWidth
+        const sheetH = this.sheetHeight
 
-        // Convert to seconds, clamp so bg tabs don't fast-forward too much
-        const dt = Math.min(deltaMs / 1000, 0.05)
+        // normalize coordinates
+        const u = frame.x / sheetW
+        const vTop = frame.y / sheetH
+        const w = frame.w / sheetW
+        const h = frame.h / sheetH
+
+        // Three.js UV origin is bottom-left, so flip vertically
+        const v = 1 - vTop - h
+
+        this.texture.offset.set(u, v)
+        this.texture.repeat.set(w, h)
+    }
+
+    update(deltaMs) {
+        if (!this.texture || !this.frames || this.frames.length === 0) return
+
+        // clamp delta to avoid jumps when tab inactive
+        const dt = Math.min(deltaMs, 50) / 1000
         this.currentDisplayTime += dt
 
-        // Frame duration in seconds
-        const frameDuration = (this.duration / this.frames) / 1000
+        const frameDuration = (this.duration / this.frames.length) / 1000
 
         while (this.currentDisplayTime > frameDuration) {
             this.currentDisplayTime -= frameDuration
-            this.currentFrame = (this.currentFrame + 1) % this.frames
-
-            const column = this.currentFrame % this.hTiles
-            const row = Math.floor(this.currentFrame / this.hTiles)
-
-            this.texture.offset.x = column / this.hTiles
-            this.texture.offset.y = 1 - (row + 1) / this.vTiles
+            this.currentFrame = (this.currentFrame + 1) % this.frames.length
+            this.applyFrame(this.frames[this.currentFrame])
         }
     }
 }

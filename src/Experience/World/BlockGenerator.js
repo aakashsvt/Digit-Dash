@@ -51,10 +51,12 @@ export default class BlockGenerator {
 
     getTextures() {
         this.positiveBlockTexture = this.resources.items.positiveBlockSpritesheet
-        this.negativeBlockTexture = this.resources.items.negativeBlock
+        this.negativeBlockTexture = this.resources.items.negativeBlockSpritesheet
+        this.specialBlockTexture = this.resources.items.specialBlock
 
         this.positiveBlockTexture.colorSpace = THREE.SRGBColorSpace
         this.negativeBlockTexture.colorSpace = THREE.SRGBColorSpace
+        this.specialBlockTexture.colorSpace = THREE.SRGBColorSpace
     }
 
     createMaterial() {
@@ -65,6 +67,10 @@ export default class BlockGenerator {
         this.negativeBlockSpriteMaterial = new THREE.SpriteMaterial({
             map: this.negativeBlockTexture,
             color: new THREE.Color('rgb(253, 179, 178)')
+        })
+
+        this.specialBlockSpriteMaterial = new THREE.SpriteMaterial({
+            map: this.specialBlockTexture,
         })
     }
 
@@ -244,46 +250,85 @@ export default class BlockGenerator {
         return this.shuffleArray(values);
     }
 
-    createNumberBlock(value, x, y, z) {
-        let isSpecial = false
-        let material = value >= 0 ? this.positiveBlockSpriteMaterial : this.negativeBlockSpriteMaterial
-        let color
-        if (this.specialSpawn) {
-            value = ""
-            color = 0xffff00
-            isSpecial = true
-            this.specialSpawn = false
-        }
+    createPositiveBlock(value, x, y, z) {
+        const cfg = spriteAnimationConfig.positiveBlock
 
-        const spriteMat = material
-        const sprite = new THREE.Sprite(spriteMat)
+        // clone texture for independent UVs
+        const tex = this.positiveBlockTexture.clone()
+        tex.needsUpdate = true
+
+        const mat = new THREE.SpriteMaterial({ map: tex })
+        const sprite = new THREE.Sprite(mat)
         sprite.scale.set(0.9, 0.9, 0.9)
         sprite.position.set(x, y, z)
 
-        // attach positive block sprite texture
-        if (value >= 0) {
-            const cfg = spriteAnimationConfig.positiveBlock.play
-
-            const sprite = new THREE.Sprite(this.positiveBlockSpriteMaterial)
-            sprite.scale.set(0.9, 0.9, 0.9)
-            sprite.position.set(x, y, z)
-
-            // ✅ attach animator
-            const animator = new SpriteAnimator({
-                texture: this.positiveBlockTexture,
-                horizontalTiles: cfg.horizontalTiles,
-                verticalTiles: cfg.verticalTiles,
-                frames: cfg.array.length,
-                duration: 3000,
-                sprite // pass sprite so it fixes aspect & applies cloned map
-            })
-
-            sprite.userData.animator = animator
-            this.animators.push(animator)
-
+        const animationData = {
+            texture: tex,
+            frameData: cfg.frames,
+            duration: cfg.duration,
+            sheetWidth: cfg.sheetWidth,
+            sheetHeight: cfg.sheetHeight,
+            sprite
         }
 
-        // Attach text (skip for special block)
+        const animator = new SpriteAnimator(animationData)
+        sprite.userData.animator = animator
+        this.animators.push(animator)
+
+        return { sprite, animator, isSpecial: false }
+    }
+
+    createNegativeBlock(value, x, y, z) {
+        const cfg = spriteAnimationConfig.negativeBlock
+
+        // clone texture for independent UVs
+        const tex = this.negativeBlockTexture.clone()
+        tex.needsUpdate = true
+
+        const mat = new THREE.SpriteMaterial({ map: tex })
+        const sprite = new THREE.Sprite(mat)
+        sprite.scale.set(0.9, 0.9, 0.9)
+        sprite.position.set(x, y, z)
+
+        const animationData = {
+            texture: tex,
+            frameData: cfg.frames,
+            duration: cfg.duration,
+            sheetWidth: cfg.sheetWidth,
+            sheetHeight: cfg.sheetHeight,
+            sprite
+        }
+
+        const animator = new SpriteAnimator(animationData)
+        sprite.userData.animator = animator
+        this.animators.push(animator)
+
+        return { sprite, animator, isSpecial: false }
+    }
+
+    createSpecialBlock(x, y, z) {
+        const mat = this.specialBlockSpriteMaterial.clone() // or a dedicated texture if you have one
+        const sprite = new THREE.Sprite(mat)
+        sprite.scale.set(0.9, 0.9, 0.9)
+        sprite.position.set(x, y, z)
+        return { sprite, animator: null, isSpecial: true }
+    }
+
+    createNumberBlock(value, x, y, z) {
+        let sprite, animator, isSpecial = false
+
+        if (this.specialSpawn) {
+            // force special
+            ({ sprite, animator, isSpecial } = this.createSpecialBlock(x, y, z))
+            value = ""
+            this.specialSpawn = false
+        } else if (value >= 0) {
+            ({ sprite, animator, isSpecial } = this.createPositiveBlock(value, x, y, z))
+        } else {
+            ({ sprite, animator, isSpecial } = this.createNegativeBlock(value, x, y, z))
+        }
+
+        // Attach text (skip for special)
         if (value !== "") {
             const textMesh = this.textHandler.createText({
                 text: value.toString(),
@@ -295,16 +340,25 @@ export default class BlockGenerator {
             sprite.add(textMesh)
         }
 
-        // Bounding box (created once, updated each frame)
+        // Bounding box
         const boundingBox = new THREE.Box3().setFromCenterAndSize(
             sprite.position.clone(),
             sprite.scale.clone()
         )
-
-        // Debug helper shares same box
         const helper = this.debug.active ? new THREE.Box3Helper(boundingBox, 0x00ff00) : null
 
-        return { mesh: sprite, sprite, value, helper, isSpecial, boundingBox }
+        return { mesh: sprite, sprite, value, helper, isSpecial, boundingBox, animator }
+    }
+
+    disposeSprite(sprite) {
+        if (!sprite) return;
+
+        if (sprite.material) {
+            if (sprite.material.map) sprite.material.map.dispose();
+            sprite.material.dispose();
+        }
+        // Remove from parent if not already
+        if (sprite.parent) sprite.parent.remove(sprite);
     }
 
     updateSpecialSpawn() {
@@ -403,7 +457,15 @@ export default class BlockGenerator {
             this.player.mesh.scale
         )
 
-        this.animators.forEach(animator => animator.update(this.time.delta))
+        // Update animators
+        for (let i = this.animators.length - 1; i >= 0; i--) {
+            const a = this.animators[i]
+            if (!a.sprite || !a.sprite.parent) {
+                this.animators.splice(i, 1)
+                continue
+            }
+            a.update(this.time.delta)
+        }
 
         // Wall collisions
         for (let i = this.groups.length - 1; i >= 0; i--) {
@@ -412,7 +474,6 @@ export default class BlockGenerator {
 
             for (let j = grp.numbers.length - 1; j >= 0; j--) {
                 const num = grp.numbers[j]
-
                 num.boundingBox.setFromCenterAndSize(num.sprite.position, num.sprite.scale)
 
                 if (this.player.boundingBox.intersectsBox(num.boundingBox)) {
@@ -420,7 +481,16 @@ export default class BlockGenerator {
                 }
             }
 
+            // Remove empty groups
             if (grp.numbers.length === 0) {
+                grp.numbers.forEach(num => {
+                    if (num.animator) {
+                        const index = this.animators.indexOf(num.animator)
+                        if (index >= 0) this.animators.splice(index, 1)
+                    }
+                    this.disposeSprite(num.sprite)
+                    if (num.helper) this.scene.remove(num.helper)
+                })
                 this.scene.remove(grp.group)
                 this.groups.splice(i, 1)
             }
@@ -436,22 +506,35 @@ export default class BlockGenerator {
             }
         }
 
-        // clean ups
+        // Cleanup old wall groups
         for (let i = this.groups.length - 1; i >= 0; i--) {
             const grp = this.groups[i]
             if (grp.numbers.length > 0) {
                 const firstBlock = grp.numbers[0].sprite
                 if (firstBlock.position.z > this.player.mesh.position.z + this.cleanupMargin) {
+                    grp.numbers.forEach(num => {
+                        if (num.animator) {
+                            const index = this.animators.indexOf(num.animator)
+                            if (index >= 0) this.animators.splice(index, 1)
+                        }
+                        this.disposeSprite(num.sprite)
+                        if (num.helper) this.scene.remove(num.helper)
+                    })
                     this.scene.remove(grp.group)
                     this.groups.splice(i, 1)
                 }
             }
         }
 
+        // Cleanup old between-blocks
         for (let i = this.blocks.length - 1; i >= 0; i--) {
             const block = this.blocks[i]
             if (block.sprite.position.z > this.player.mesh.position.z + this.cleanupMargin) {
-                this.scene.remove(block.sprite)
+                if (block.animator) {
+                    const index = this.animators.indexOf(block.animator)
+                    if (index >= 0) this.animators.splice(index, 1)
+                }
+                this.disposeSprite(block.sprite)
                 if (block.helper) this.scene.remove(block.helper)
                 this.blocks.splice(i, 1)
             }

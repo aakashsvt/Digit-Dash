@@ -20,22 +20,22 @@ export default [
     {
         name: 'seaTexture',
         type: 'texture',
-        path : 'sprites/sea-1.png'
+        path : 'sprites/sea-3.png'
     },
-    // {
-    //     name: 'positiveBlock',
-    //     type: 'texture',
-    //     path : 'sprites/positive-block.png'
-    // },
     {
         name: 'positiveBlockSpritesheet',
         type: 'texture',
-        path : 'sprites/positive-block-spritesheet-1.png'
+        path : 'sprites/positive-block-spritesheet.png'
     },
     {
-        name: 'negativeBlock',
+        name: 'negativeBlockSpritesheet',
         type: 'texture',
-        path : 'sprites/negative-block.png'
+        path : 'sprites/negative-block-spritesheet.png'
+    },
+    {
+        name: 'specialBlock',
+        type: 'texture',
+        path : 'sprites/special-block-1.png'
     },
     {
         name: 'barrier',

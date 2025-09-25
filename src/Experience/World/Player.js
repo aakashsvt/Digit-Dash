@@ -227,11 +227,11 @@ export default class Player {
 
         try { gsap.killTweensOf(this.mesh.position) } catch (e) { }
 
-        if (this.material) {
-            if (this.material.map) { this.material.map.dispose(); this.material.map = null }
-            if (typeof this.material.dispose === 'function') this.material.dispose()
-            this.material = null
-        }
+        // if (this.material) {
+        //     if (this.material.map) { this.material.map.dispose(); this.material.map = null }
+        //     if (typeof this.material.dispose === 'function') this.material.dispose()
+        //     this.material = null
+        // }
 
         try {
             if (this.helper) this.scene.remove(this.helper)
