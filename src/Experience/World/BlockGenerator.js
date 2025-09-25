@@ -2,6 +2,8 @@ import * as THREE from "three"
 import Experience from "../Experience.js"
 import TextHandler from "../Utils/TextHandler.js"
 import gameConfig from "../configs/gameConfig.js"
+import SpriteAnimator from "../Utils/SpriteAnimator.js"
+import { spriteAnimationConfig } from "../configs/spriteAnimationConfig.js"
 
 export default class BlockGenerator {
     constructor(player) {
@@ -26,6 +28,7 @@ export default class BlockGenerator {
         this.cleanupMargin = cfg.cleanupMargin
 
         // State
+        this.animators = []
         this.specialMovePatternIndex = 0
         this.nextSpecialBlockAfter = this.specialMovePattern[0]
         this.specialSpawn = false
@@ -47,7 +50,7 @@ export default class BlockGenerator {
     }
 
     getTextures() {
-        this.positiveBlockTexture = this.resources.items.positiveBlock
+        this.positiveBlockTexture = this.resources.items.positiveBlockSpritesheet
         this.negativeBlockTexture = this.resources.items.negativeBlock
 
         this.positiveBlockTexture.colorSpace = THREE.SRGBColorSpace
@@ -257,6 +260,29 @@ export default class BlockGenerator {
         sprite.scale.set(0.9, 0.9, 0.9)
         sprite.position.set(x, y, z)
 
+        // attach positive block sprite texture
+        if (value >= 0) {
+            const cfg = spriteAnimationConfig.positiveBlock.play
+
+            const sprite = new THREE.Sprite(this.positiveBlockSpriteMaterial)
+            sprite.scale.set(0.9, 0.9, 0.9)
+            sprite.position.set(x, y, z)
+
+            // ✅ attach animator
+            const animator = new SpriteAnimator({
+                texture: this.positiveBlockTexture,
+                horizontalTiles: cfg.horizontalTiles,
+                verticalTiles: cfg.verticalTiles,
+                frames: cfg.array.length,
+                duration: 3000,
+                sprite // pass sprite so it fixes aspect & applies cloned map
+            })
+
+            sprite.userData.animator = animator
+            this.animators.push(animator)
+
+        }
+
         // Attach text (skip for special block)
         if (value !== "") {
             const textMesh = this.textHandler.createText({
@@ -353,7 +379,7 @@ export default class BlockGenerator {
 
         this.eventEmitter.trigger("numberCollision", [{ value: block.value, isSpecial: block.isSpecial }])
         this.eventEmitter.trigger("wallBlockCollision")
-        
+
         grp.group.remove(block.mesh)
         if (block.helper) grp.group.remove(block.helper)
         grp.numbers.splice(j, 1)
@@ -376,6 +402,8 @@ export default class BlockGenerator {
             this.player.mesh.position,
             this.player.mesh.scale
         )
+
+        this.animators.forEach(animator => animator.update(this.time.delta))
 
         // Wall collisions
         for (let i = this.groups.length - 1; i >= 0; i--) {

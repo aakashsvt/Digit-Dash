@@ -20,12 +20,17 @@ export default [
     {
         name: 'seaTexture',
         type: 'texture',
-        path : 'sprites/sea.png'
+        path : 'sprites/sea-1.png'
     },
+    // {
+    //     name: 'positiveBlock',
+    //     type: 'texture',
+    //     path : 'sprites/positive-block.png'
+    // },
     {
-        name: 'positiveBlock',
+        name: 'positiveBlockSpritesheet',
         type: 'texture',
-        path : 'sprites/positive-block.png'
+        path : 'sprites/positive-block-spritesheet-1.png'
     },
     {
         name: 'negativeBlock',
