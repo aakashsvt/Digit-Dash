@@ -10,7 +10,7 @@ export default class Path {
         this.experience = new Experience()
         this.scene = this.experience.scene
         this.player = player
-
+        this.resources = this.experience.resources
         const pathConfig = gameConfig.path;
 
         this.segmentLength = pathConfig.segmentLength;
@@ -25,10 +25,25 @@ export default class Path {
         this.segments = []
         this.startPlayerZ = this._getPlayerZ()
 
+        this.getTextures()
+        this.createMaterial()
         this.setLanes()
         this.setInitialGround()
     }
 
+    getTextures() {
+        this.seaTexture = this.resources.items.seaTexture
+        this.seaTexture.colorSpace = THREE.SRGBColorSpace
+        this.seaTexture.repeat.set(1, 20)
+        this.seaTexture.wrapS = THREE.RepeatWrapping
+        this.seaTexture.wrapT = THREE.RepeatWrapping
+    }
+
+    createMaterial() {
+        this.material = new THREE.MeshStandardMaterial({
+            map: this.seaTexture
+        })
+    }
     setInitialGround() {
         for (let i = 0; i < this.visibleSegments; i++) {
             const z = -((this.visibleSegments - 1 - i) * this.segmentLength)
@@ -45,10 +60,7 @@ export default class Path {
         )
         geometry.translate(0, 0, -this.segmentLength / 2)
 
-        const material = (this.debug && this.useBasicMaterialForDebug)
-            ? new THREE.MeshBasicMaterial({ color: 'pink'})
-            : new THREE.MeshStandardMaterial({ color: 'pink'})
-
+        const material = this.material
         const seg = new THREE.Mesh(geometry, material)
         seg.receiveShadow = true
         seg.position.z = zPos

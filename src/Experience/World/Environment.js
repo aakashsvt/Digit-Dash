@@ -65,7 +65,7 @@ export default class Environment {
         this.environmentMap.texture.colorSpace = THREE.SRGBColorSpace
 
         this.scene.environment = this.environmentMap.texture
-        this.scene.background = new THREE.Color('#87CEEB') // sky blue hex
+        // this.scene.background = new THREE.Color('#87CEEB') // sky blue hex
 
 
         this.environmentMap.updateMaterials = () => {

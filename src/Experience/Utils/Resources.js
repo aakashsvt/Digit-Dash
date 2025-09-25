@@ -12,6 +12,7 @@ export default class Resources extends EventEmitter
 
         this.items = {}
         this.toLoad = this.sources.length
+        
         this.loaded = 0
 
         this.setLoaders()
@@ -69,7 +70,7 @@ export default class Resources extends EventEmitter
         this.items[source.name] = file
 
         this.loaded++
-
+        
         if(this.loaded === this.toLoad)
         {
             this.trigger('ready')

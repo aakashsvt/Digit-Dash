@@ -14,11 +14,13 @@ export default class Player {
         this.time = this.experience.time
         this.resources = this.experience.resources
         this.playerTexture = this.resources.items.bird
+        this.resources = this.experience.resources
+        this.turtleSprite = this.resources.items.turtle
+        this.turtleSprite.colorSpace = THREE.SRGBColorSpace
         // Config
         this.laneIndex = gameConfig.player.laneIndex
         this.laneCount = gameConfig.laneCount
         this.laneWidth = gameConfig.laneWidth
-        this.baseSpeed = gameConfig.player.baseSpeed
         this.speed = gameConfig.player.speed
         this.maxSpeed = gameConfig.player.maxSpeed
         this.acceleration = gameConfig.player.acceleration
@@ -57,16 +59,13 @@ export default class Player {
     }
 
     createPlayer() {
-        // this.material = new THREE.SpriteMaterial({ map: this.playerTexture })
-        this.playerTexture.colorSpace = THREE.SRGBColorSpace
-        this.material = new THREE.SpriteMaterial({ color: 0x0000ff })
+        this.material = new THREE.SpriteMaterial({ map: this.turtleSprite, alphaTest: 0 })
         this.mesh = new THREE.Sprite(this.material)
-        // this.mesh.scale.set(1, 1, 1)
-        this.mesh.scale.set(0.7, 0.7, 0.7)
+        this.mesh.scale.set(1, 1, 1)
         this.mesh.position.x = this.laneIndexToX(this.laneIndex)
         this.mesh.position.y = this.yPosition
         this.mesh.position.z = gameConfig.player.startZPos
-        
+
         this.scene.add(this.mesh)
 
         if (this.experience.debug?.active) {
@@ -133,9 +132,9 @@ export default class Player {
         if (this.hasSpecialMove && number < 0) {
             return
         }
-        
+
         // on special move the data in number sent is empty string so we don't add string and early return
-        if(specialBlock) return
+        if (specialBlock) return
         this.counterValue += number
         if (this.counterText) {
             this.counterText.text = this.counterValue.toString()
@@ -240,7 +239,6 @@ export default class Player {
     }
 
     update() {
-
         if (this.isDead) return
 
         // special move timer
@@ -252,20 +250,22 @@ export default class Player {
         }
 
         // controls block 
-        if(this.isControlsBlocked) {
-            this.startZ -= this.speed
-            if(this.startZ <= -(this.mesh.scale.z * 2)) {
+        if (this.isControlsBlocked) {
+            this.startZ -= this.speed * this.time.delta * 0.001
+            if (this.startZ <= -(this.mesh.scale.z * 2)) {
                 this.isControlsBlocked = false
             }
         }
-
+        
         // player speed
+        // accelerate using delta
         if (this.speed < this.maxSpeed) {
-            this.speed += this.acceleration
+            this.speed += this.acceleration * this.time.delta * 0.001
             if (this.speed > this.maxSpeed) this.speed = this.maxSpeed
         }
 
-        this.mesh.position.z -= this.speed
+        // move player using delta
+        this.mesh.position.z -= this.speed * this.time.delta * 0.001
 
         // camera follow
         if (this.camera && typeof this.camera.followPlayer === 'function') {

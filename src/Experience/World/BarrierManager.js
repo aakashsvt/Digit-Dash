@@ -9,11 +9,11 @@ export default class BarrierManager {
         this.player = player
         this.eventEmitter = this.experience.eventEmitter
         this.debug = this.experience.debug
-
+        this.resources = this.experience.resources
         // config
         this.minHeight = gameConfig.barrier.minLength
         this.maxHeight = gameConfig.barrier.maxLength
-        this.width = gameConfig.barrier.barrierWidth
+        this.width = gameConfig.barrier.barrierWidth 
         this.yPositon = gameConfig.yPos
         this.laneWidth = gameConfig.laneWidth
         this.laneCount = gameConfig.laneCount
@@ -28,8 +28,24 @@ export default class BarrierManager {
         // helper/tmp values
         this.halfLaneCount = Math.floor(this.laneCount / 2)
         this._idCounter = 1
-
+        this.getTextures()
+        this.createMaterial()
         this.spawnPattern(this.nextZ)
+    }
+
+    getTextures() {
+        this.barrierTexture = this.resources.items.barrier
+        this.barrierTexture.colorSpace = THREE.SRGBColorSpace
+        this.barrierTexture.repeat.set(1, 3)
+        this.barrierTexture.wrapS = THREE.RepeatWrapping
+        this.barrierTexture.wrapT = THREE.RepeatWrapping
+    }
+
+    createMaterial() {
+        this.barrierMaterial = new THREE.SpriteMaterial({
+            map: this.barrierTexture,
+            color: new THREE.Color('rgb(163, 236, 187)')
+        })
     }
 
     playerLaneX(laneIndex) {
@@ -48,7 +64,7 @@ export default class BarrierManager {
     // create barrier object and register in occupancy
     createBarrierSprite(barrierIndex, z) {
         const height = THREE.MathUtils.randFloat(this.minHeight, this.maxHeight)
-        const material = new THREE.SpriteMaterial({ color: 0xff0000 })
+        const material = this.barrierMaterial
         const sprite = new THREE.Sprite(material)
         sprite.scale.set(this.width, height, height)
 
@@ -84,7 +100,7 @@ export default class BarrierManager {
         this.occupancy[barrierIndex].push({ id, zMin, zMax, ref: barrierObj })
 
         if (this.debug?.active) {
-            // console.log(`Registered occupancy: barrierIndex=${barrierIndex} id=${id} z=[${zMin.toFixed(2)},${zMax.toFixed(2)}]`)
+            console.log(`Registered occupancy: barrierIndex=${barrierIndex} id=${id} z=[${zMin.toFixed(2)},${zMax.toFixed(2)}]`)
         }
 
         return barrierObj
