@@ -10,6 +10,7 @@ export default class BarrierManager {
         this.eventEmitter = this.experience.eventEmitter
         this.debug = this.experience.debug
         this.resources = this.experience.resources
+        
         // config
         this.minHeight = gameConfig.barrier.minLength
         this.maxHeight = gameConfig.barrier.maxLength

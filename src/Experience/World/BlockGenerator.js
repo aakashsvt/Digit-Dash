@@ -44,6 +44,7 @@ export default class BlockGenerator {
             this.debugFolder = this.debug.ui.addFolder("Numbers Manager")
             this.debugFolder.add(this, "gap").min(5).max(100).step(1).name("Group Gap")
         }
+        
         this.getTextures()
         this.createMaterial()
         this.spawnInitial()
@@ -122,12 +123,12 @@ export default class BlockGenerator {
 
         // Wipe/punish chance baseline and scaling with R and S
         const WIPE_BASE = 0.01;         // small baseline chance early
-        const WIPE_R_SCALE = 0.0009;    // grows per wall
-        const WIPE_S_SCALE = 0.00008;   // grows with S (player size matters)
+        const WIPE_R_SCALE = 0.001;    // grows per wall
+        const WIPE_S_SCALE = 0.0009;   // grows with S (player size matters)
 
         // Ratio shift thresholds (in walls)
-        const SHIFT_R1 = 60;            // begin shifting at ~60 walls
-        const SHIFT_R2 = 180;           // stronger shift at ~180 walls
+        const SHIFT_R1 = 20;
+        const SHIFT_R2 = 60;
 
         // Minimum positive slots to keep some reward options
         const MIN_POS_SLOTS = 1;

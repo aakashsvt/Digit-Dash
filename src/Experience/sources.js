@@ -20,7 +20,7 @@ export default [
     {
         name: 'seaTexture',
         type: 'texture',
-        path : 'sprites/sea-3.png'
+        path : 'sprites/sea.png'
     },
     {
         name: 'positiveBlockSpritesheet',

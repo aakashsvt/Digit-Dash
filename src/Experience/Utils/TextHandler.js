@@ -44,7 +44,7 @@ export default class TextHandler {
             rotation = { x: 0, y: 0, z: 0 }, // degrees
             anchorX = 'center',
             anchorY = 'middle',
-            font = '/fonts/happy-monkey.ttf',
+            font = '/fonts/luckiest-guy.ttf',
             outlineColor = '#000000',
             outlineWidth = 0.04,
             resolution = 1024 // default high resolution
