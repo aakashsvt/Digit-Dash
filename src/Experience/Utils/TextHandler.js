@@ -31,73 +31,105 @@ export default class TextHandler {
     }
 
     /**
-     * Create a new Troika Text, add it to the scene, allow rotation and high-speed clarity
+     * Create a new Troika Text with style presets
+     * type = "positive" | "negative" | "default"
      */
     createText(options = {}) {
         const {
             text = 'Default Text',
             fontSize = 1,
             scaleFactor = 1,
-            color = 0xffffff,
             maxWidth = 10,
             position = { x: 0, y: 0, z: 0 },
             rotation = { x: 0, y: 0, z: 0 }, // degrees
             anchorX = 'center',
             anchorY = 'middle',
             font = '/fonts/luckiest-guy.ttf',
-            outlineColor = '#000000',
-            outlineWidth = 0.04,
-            resolution = 1024 // default high resolution
+            type = 'default', // custom type
+            resolution = 1024
         } = options
 
         const troikaText = new Text()
         troikaText.text = text
         troikaText.fontSize = fontSize * scaleFactor
-        troikaText.color = color
         troikaText.maxWidth = maxWidth * scaleFactor
         troikaText.position.copy(this._parsePosition(position))
         troikaText.rotation.copy(this._parseRotation(rotation))
         troikaText.anchorX = anchorX
         troikaText.anchorY = anchorY
         troikaText.font = font
-
-        // outline setup
-        troikaText.outlineColor = outlineColor
-        troikaText.outlineWidth = outlineWidth * scaleFactor
-
-        // high-speed clarity
         troikaText.resolution = resolution
+
+        // === Apply styles based on type ===
+        if (type === 'positive') {
+            troikaText.color = 'rgb(97, 248, 77)' 
+            troikaText.outlineColor = '#1A3A5A' 
+            troikaText.outlineWidth = 0.06
+            troikaText.outlineBlur = 0.002
+
+            // Drop shadow
+            this._applyDropShadow(troikaText, {
+                color: '#1A3A5A',
+                opacity: 0.45,
+                offset: { x: 0.02, y: -0.02, z: -0.01 }
+            })
+        }
+        else if (type === 'negative') {
+            troikaText.color = '#FF6B6B' // Warm Coral Red
+            troikaText.outlineColor = '#1A3A5A'
+            troikaText.outlineWidth = 0.06
+            troikaText.outlineBlur = 0.002
+
+            this._applyDropShadow(troikaText, {
+                color: '#1A3A5A',
+                opacity: 0.45,
+                offset: { x: 0.02, y: -0.02, z: -0.01 }
+            })
+        }
+        else {
+            // Default fallback
+            troikaText.color = '#ffffff'
+            troikaText.outlineColor = '#000000'
+            troikaText.outlineWidth = 0.03
+        }
 
         this.scene.add(troikaText)
         troikaText.sync()
-
-        // store defaults for future updates
-        troikaText._defaults = { font, color, outlineColor, outlineWidth, fontSize, maxWidth, rotation, resolution }
 
         this.textObjects.push(troikaText)
         return troikaText
     }
 
     /**
-     * Update an existing Troika Text, including rotation and resolution
+     * Fake shadow by duplicating text behind with darker color
+     */
+    _applyDropShadow(original, { color = '#000000', opacity = 0.5, offset = { x: 0, y: 0, z: 0 } }) {
+        const shadow = new Text()
+        shadow.text = original.text
+        shadow.font = original.font
+        shadow.fontSize = original.fontSize
+        shadow.anchorX = original.anchorX
+        shadow.anchorY = original.anchorY
+        shadow.position.copy(original.position.clone().add(new THREE.Vector3(offset.x, offset.y, offset.z)))
+        shadow.rotation.copy(original.rotation)
+        shadow.color = color
+
+        shadow.material.transparent = true
+        shadow.material.opacity = opacity
+
+        this.scene.add(shadow)
+        shadow.sync()
+    }
+
+    /**
+     * Update an existing Troika Text
      */
     updateText(troikaText, newText, options = {}) {
         if (!troikaText) return
 
-        const { font, color, outlineColor, outlineWidth, fontSize, maxWidth, rotation, resolution } = {
-            ...troikaText._defaults,
-            ...options
-        }
-
+        Object.assign(troikaText, options)
         troikaText.text = newText
-        troikaText.font = font
-        troikaText.color = color
-        troikaText.outlineColor = outlineColor
-        troikaText.outlineWidth = outlineWidth
-        troikaText.fontSize = fontSize
-        troikaText.maxWidth = maxWidth
-        troikaText.rotation.copy(this._parseRotation(rotation))
-        troikaText.resolution = resolution
+        troikaText.rotation.copy(this._parseRotation(options.rotation || { x: 0, y: 0, z: 0 }))
 
         troikaText.sync()
     }

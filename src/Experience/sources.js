@@ -35,7 +35,7 @@ export default [
     {
         name: 'specialBlock',
         type: 'texture',
-        path : 'sprites/special-block-1.png'
+        path : 'sprites/special-block.png'
     },
     {
         name: 'barrier',

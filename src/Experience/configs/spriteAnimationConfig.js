@@ -20,6 +20,16 @@ export const spriteAnimationConfig = {
             { x: 568, y: 4, w: 236, h: 223 }, 
             { x: 849, y: 4, w: 236, h: 223 }, 
         ]
+    },
+    player: {
+        duration: 250, 
+        sheetWidth: 913,   
+        sheetHeight: 273, 
+        frames: [
+            { x: 2, y: 2, w: 268, h: 269 }, 
+            { x: 338, y: 2, w: 268, h: 269 }, 
+            { x: 643, y: 2, w: 268, h: 269 }, 
+        ]
     }
 }
 

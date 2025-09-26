@@ -44,7 +44,7 @@ export default class BlockGenerator {
             this.debugFolder = this.debug.ui.addFolder("Numbers Manager")
             this.debugFolder.add(this, "gap").min(5).max(100).step(1).name("Group Gap")
         }
-        
+
         this.getTextures()
         this.createMaterial()
         this.spawnInitial()
@@ -329,14 +329,14 @@ export default class BlockGenerator {
             ({ sprite, animator, isSpecial } = this.createNegativeBlock(value, x, y, z))
         }
 
-        // Attach text (skip for special)
+        // Attach styled text (skip for special)
         if (value !== "") {
             const textMesh = this.textHandler.createText({
                 text: value.toString(),
                 fontSize: 0.4,
-                color: 0xffffff,
                 position: { x: 0, y: 1, z: 0 },
                 rotation: { x: -90, y: 0, z: 0 },
+                type: value >= 0 ? 'positive' : 'negative' 
             })
             sprite.add(textMesh)
         }
